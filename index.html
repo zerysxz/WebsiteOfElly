@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noimageindex, nosnippet">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05040a">
+<title>For My Elly</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="game.js"></script>
+</head>
+<body>
+<main id="room">
+  <canvas id="world" aria-label="A girl in a room with fairy lights and lilies at sunset. Tap a spot to walk, or use the arrow keys to approach the glowing tablet."></canvas>
+  <header>
+    <button id="help" aria-label="How to play">?</button>
+  </header>
+  <div id="arrows" role="group" aria-label="Walk">
+    <button data-key="ArrowUp" aria-label="Move up"></button>
+    <button data-key="ArrowLeft" aria-label="Move left"></button>
+    <button data-key="ArrowDown" aria-label="Move down"></button>
+    <button data-key="ArrowRight" aria-label="Move right"></button>
+  </div>
+  <div id="hint">
+    <svg viewBox="0 0 19 21" fill="currentColor" aria-hidden="true">
+      <path d="M5 1h4v1H5zM3 2h2v1H3zM9 2h2v1H9zM2 3h1v3H2zM11 3h1v3h-1zM5 5h1V4h2v1h1v4h3v1h3v1h2v1h1v5h-1v2h-1v2H7v-2H5v-2H3v-2H1v-3h1v-1h2v1h1z"/>
+      <path fill="#281728" d="M6 5h2v9H7v-1H6zM9 10h2v3H9zM12 11h2v3h-2zM15 12h2v3h-2zM2 12h2v1h2v1H2zM4 14h4v1h9v2h-1v2H8v-1H6v-2H4z"/>
+    </svg>
+    Tap to move
+  </div>
+  <button id="use" class="action" hidden>Use tablet</button>
+</main>
+<dialog id="guide">
+  <h1>How to play</h1>
+  <p>Tap an arrow to take a step, or hold it to keep walking. You can also tap the glowing tablet to walk straight to it.</p>
+  <p>When you're close, tap <b>Use tablet</b>. A little surprise is waiting for you.</p>
+  <form method="dialog"><button class="action">Got it!</button></form>
+</dialog>
+<section id="closeup" hidden aria-label="Tablet view">
+  <div id="tablet">
+    <div id="display">
+      <canvas id="sky" aria-hidden="true"></canvas>
+      <div id="bar">
+        <time id="clock"></time>
+        <svg viewBox="0 0 37 11" fill="currentColor" aria-hidden="true">
+          <path d="M0 2h2V1h3V0h5v1h3v1h2v2h-3V3H9V2H6v1H3v1H0zM3 5h2V4h5v1h2v2H9V6H6v1H3zM6 8h3v3H6zM19 1h16v3h2v4h-2v2H19z"/>
+        </svg>
+      </div>
+      <div id="desktop">
+        <aside id="note">
+          <h2>Search this in Chrome:
+            <button id="compose" aria-label="Type a search in Chrome">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="M13 4H4v16h16v-9M10 14 21 3"/>
+                <path d="m8 16 1-4 3 3z" fill="currentColor" stroke="none"/>
+              </svg>
+            </button>
+          </h2>
+          <ul id="phrases"></ul>
+        </aside>
+        <nav id="dock" aria-label="Apps">
+          <button id="chrome" aria-label="Chrome"><canvas id="logo" width="32" height="32"></canvas></button>
+          <button id="instagram" aria-label="Instagram">
+            <svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.6" aria-hidden="true">
+              <rect x="5" y="5" width="22" height="22" rx="6"/>
+              <circle cx="16" cy="16" r="5.5"/>
+              <circle cx="22.5" cy="9.5" r="1.55" fill="white" stroke="none"/>
+            </svg>
+          </button>
+        </nav>
+      </div>
+      <section id="browser" aria-label="Chrome" hidden>
+        <div class="tabs">
+          <button id="back" aria-label="Back">←</button>
+          <div><span id="tabTitle">New tab</span><button id="closeTab" aria-label="Close Chrome">×</button></div>
+        </div>
+        <div id="page">
+          <h2 aria-label="Google"><i>G</i><i>o</i><i>o</i><i>g</i><i>l</i><i>e</i></h2>
+          <form id="search" role="search">
+            <input id="query" name="q" aria-label="Search" type="search" placeholder="Type a search from the note" autocomplete="off" enterkeyhint="search" required>
+            <button aria-label="Search">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="8" cy="8" r="6"/><path d="M12 12l6 6"/></svg>
+            </button>
+          </form>
+          <article id="result" aria-live="polite"></article>
+          <template id="missing">
+            <div class="missing">
+              <div class="code">404</div>
+              <h3>Keyword not found</h3>
+              <p>Try one of these instead</p>
+              <ul></ul>
+            </div>
+          </template>
+        </div>
+        <article id="wiki" hidden aria-labelledby="wikiName">
+          <div class="wikiBar">
+            <button id="contents" aria-label="Article contents" aria-expanded="false" aria-controls="chapters">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1 4h18M1 10h18M1 16h18"/></svg>
+            </button>
+            <div class="wordmark">W<span>IKIPEDI</span>A</div>
+            <button id="wikiSearch" aria-label="Search in Chrome">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="m12 12 6 6"/></svg>
+            </button>
+          </div>
+          <nav id="chapters" aria-label="Contents" hidden></nav>
+          <div class="wikiText">
+            <h1 id="wikiName">Elly.com</h1>
+            <div id="wikiTabs">
+              <button aria-pressed="true" id="readArticle">Article</button>
+              <button aria-pressed="false" id="readTalk">Talk</button>
+              <span>Personal edition</span>
+            </div>
+            <section id="biography">
+              <figure id="ellyPortrait">
+                <div>Elly</div>
+                <img src="elly.jpg" alt="Elly smiling beside a red sign that reads Mohon untuk antri in a garden" width="1280" height="853">
+                <figcaption>Elly in Indonesia during a trip to attend a research conference.</figcaption>
+                <dl>
+                  <dt>Also known as</dt><dd>Mi Elly, Elly Ganda</dd>
+                  <dt>Born</dt><dd>September 27, 2005</dd>
+                  <dt>Hometown</dt><dd>Ilocos Norte</dd>
+                  <dt>Course</dt><dd>BS Psychology</dd>
+                  <dt>Cat</dt><dd><a href="#mori">Mori</a></dd>
+                </dl>
+              </figure>
+              <p><strong>Elly</strong> (born September 27, 2005) is a psychology student from Ilocos Norte. She is known for her skill with tongue twisters, her eye for design, and a laugh that often gets an entire room laughing with her.</p>
+              <p>Her nicknames include Mi Elly and Elly Ganda. She dislikes being called Ili and often explains that her name is pronounced “Ely, not Ili.”</p>
+              <h2 id="research">Education and research</h2>
+              <p>Elly considered studying criminology before choosing a Bachelor of Science in Psychology. During her studies, she traveled to Indonesia to attend a research conference.</p>
+              <p>Sam maintains that Elly would have ranked first in her criminology class. Her prediction extends to every graduating class at every university.</p>
+              <h2 id="mori">Mori</h2>
+              <p>Elly cares for a cat named Mori. She bought him a food bowl, cat food, litter, a cage, and a carrier, and made sure he was vaccinated.</p>
+              <p>Elly initially thought Mori was female. When she learned he was male, it took her some time to accept the news.</p>
+              <h2 id="interests">Interests and pastimes</h2>
+              <p>Elly enjoys watching documentaries and sharing trivia. Her favorite games include survival games and those that give her the freedom to design things.</p>
+              <p>She usually spends her days off studying, playing Roblox, or talking to Sam. Strawberries are among her favorite foods.</p>
+              <h2 id="personality">Personality and friendships</h2>
+              <p>Elly pays close attention to grammar and holds her academic work to a high standard. She is equally particular about cleanliness.</p>
+              <p>She makes friends easily. One quality Sam especially admires is the care she takes to keep those friendships going.</p>
+              <p>Sam also credits Elly with an unusual talent for apologies. By the time Elly finishes saying sorry, Sam often finds herself smiling despite her best efforts to stay mad.</p>
+              <h2 id="baguio">The Baguio incident</h2>
+              <p>Sam describes Elly as <span lang="fil">likot</span>, or always on the move. One of her favorite examples is the time she got lost in a supermarket in Baguio City. For someone so fond of survival games, it was an unexpected turn of events.</p>
+              <p>Sam takes particular care to mention that it was a small supermarket.</p>
+              <h2 id="laugh">Humor and catchphrase</h2>
+              <p>Elly’s laughter is contagious. People around her often start laughing before they know what the joke was.</p>
+              <p>Her fondness for sharing fun facts gives her a particular advantage when setting up her favorite joke. The opening question sounds like the start of another piece of trivia.</p>
+              <blockquote lang="fil">“alam mo bakit? pwet mo may raket”</blockquote>
+              <h2 id="stickers">Sticker collection</h2>
+              <p>Elly loves using stickers in her conversations. These eight are just a sample. Sam estimates that scrolling through Elly’s entire collection could take a whole day.</p>
+              <div id="stickerGrid">
+                <button type="button" aria-haspopup="dialog"><img src="stickers/1.png" alt="A kitten nestled beside a plush toy"><span>1</span></button>
+                <button type="button" aria-haspopup="dialog"><img src="stickers/2.png" alt="Two cats with one paw on the other’s head"><span>2</span></button>
+                <button type="button" aria-haspopup="dialog"><img src="stickers/3.png" alt="A stuffed puppy wearing a lace collar"><span>3</span></button>
+                <button type="button" aria-haspopup="dialog"><img src="stickers/4.png" alt="A grinning cartoon mouse"><span>4</span></button>
+                <button type="button" aria-haspopup="dialog"><img src="stickers/5.png" alt="A teary-eyed blue character with clasped hands"><span>5</span></button>
+                <button type="button" aria-haspopup="dialog"><img src="stickers/6.png" alt="An orange kitten asleep on its back"><span>6</span></button>
+                <button type="button" aria-haspopup="dialog"><img src="stickers/7.png" alt="A blue character smiling with a hand under its chin"><span>7</span></button>
+                <button type="button" aria-haspopup="dialog"><img src="stickers/8.png" alt="A baby with a slight smile"><span>8</span></button>
+              </div>
+              <p class="fastReply"><button id="fifth">Sticker No. 5</button> gets the fastest reply. To Sam, it makes Elly look so <span lang="fil">inaapi</span> that she can’t bear to keep her waiting. Sam replies the second she sees it.</p>
+              <h2 id="museum">The Elly Ganda Museum</h2>
+              <p>Asked to choose three objects for an imaginary museum about Elly, Sam selected her makeup, her handwritten notes, and a portrait.</p>
+              <h3>
+                <svg viewBox="0 0 18 20" aria-hidden="true">
+                  <path fill="#57253e" d="M5 8V4h2V2h3V0h3v8h1v4h1v8H3v-8h1V8z"/>
+                  <path fill="#ed5278" d="M6 8V5h2V3h3V1h1v7z"/>
+                  <path fill="#ffb5bc" d="M7 5h2v3H7z"/>
+                  <path fill="#ffce7b" d="M5 9h8v3H5z"/>
+                  <path fill="#975785" d="M4 13h10v6H4z"/>
+                  <path fill="#ffc0ce" d="M5 13h2v6H5z"/>
+                </svg>
+                1. Her makeup
+              </h3>
+              <p>Elly’s makeup reflects her interest in color and design. The same attention to detail shows in the outfits she puts together, the bracelets she makes, her drawings, and even the way she arranges food on a plate.</p>
+              <h3>
+                <svg viewBox="0 0 18 20" aria-hidden="true">
+                  <path fill="#613751" d="M1 2h15v17H1z"/>
+                  <path fill="#ed8ba5" d="M2 3h13v15H2z"/>
+                  <path fill="#fff5d9" d="M2 3h12v14H2z"/>
+                  <path fill="#815674" d="M4 0h1v5H4zm4 0h1v5H8zm4 0h1v5h-1z"/>
+                  <path fill="#e36e88" d="M4 6h7v1H4z"/>
+                  <path fill="#7393b4" d="M4 9h8v1H4zm0 2h6v1H4zm0 2h5v1H4z"/>
+                  <path fill="#884636" d="M16 8h2v4h-1v2h-1v2h-1v2h-2v1h-1v-4h1v-2h1v-2h1V9h1z"/>
+                  <path fill="#ffc653" d="M16 10h1v2h-1v2h-1v2h-1v1h-1v-2h1v-2h1v-2h1z"/>
+                </svg>
+                2. Her handwritten notes
+              </h3>
+              <p>Elly writes her notes by hand as she studies. Some of those pages come from days she could have taken off but chose to spend studying instead.</p>
+              <p>For Sam, those pages capture Elly’s sense of responsibility and dedication to her goals. She sees Elly’s intelligence as clearly in the way Elly follows through as in the way she thinks.</p>
+              <h3>
+                <svg viewBox="0 0 18 20" aria-hidden="true">
+                  <path fill="#85502e" d="M0 1h18v18H0z"/>
+                  <path fill="#ffd088" d="M1 2h16v16H1z"/>
+                  <path fill="#ffe0dd" d="M3 4h12v12H3z"/>
+                  <path fill="#623844" d="M7 5h4v1h2v2h1v7H4V8h1V6h2z"/>
+                  <path fill="#ffccad" d="M6 9h6v3h-1v1H7v-1H6z"/>
+                  <path fill="#f05b86" d="M6 14h6v2H6zm5-9h3v2h-3z"/>
+                </svg>
+                3. Her portrait
+              </h3>
+              <p>For Sam, the portrait explains the nickname Elly Ganda. She says the longer she looks at Elly, the prettier Elly gets. What Sam loves most is how perfectly Elly’s eyes, nose, and lips suit one another. To her, “pretty” hardly covers it.</p>
+              <p>Sam would be the first visitor to exceed any time limit on this exhibit.</p>
+              <a href="#ellyPortrait">Return to Elly’s portrait ↑</a>
+            </section>
+            <section id="talk" hidden>
+              <h2>Proposed occupation</h2>
+              <p>Sam has nominated Elly for president of the whole world, citing her remarkable knowledge of facts on almost any subject.</p>
+              <p>In her view, getting lost in one small supermarket should have no bearing on her candidacy.</p>
+            </section>
+          </div>
+        </article>
+        <iframe id="couple" title="Elly found her Samone" src="EllyfoundherSamone.html" hidden></iframe>
+        <section id="florist" aria-label="Sam.com" hidden>
+          <button id="assemble">
+            <span id="dedication">For Elly</span>
+            <span id="arrangement" aria-hidden="true"></span>
+            <span id="flowerPrompt" aria-live="polite"></span>
+            <span id="petalProgress" aria-hidden="true"></span>
+          </button>
+          <div id="thankYou" hidden>
+            <article>
+              <h2>Hi, Mi Elly!</h2>
+              <p>Flowers for you, baby. I'm a little far from you right now, so I hope this reaches your heart still and accept it hihi. I'll give you a real one next time. Mwaaa! I love you, baby &lt;3</p>
+            </article>
+            <div class="giftActions">
+              <button id="viewFlowers">View bouquet</button>
+              <button id="again">Start over</button>
+            </div>
+          </div>
+        </section>
+      </section>
+      <section id="app" hidden>
+        <section id="post" aria-label="Instagram">
+          <div class="feedBar">
+            <button id="exitFeed" aria-label="Close Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4M11 5 4 12 11 19"/></svg></button>
+            <span>Instagram</span>
+            <button id="allPhotos" aria-label="View all photos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3H21V21H3ZM9 3V21M15 3V21M3 9H21M3 15H21"/></svg></button>
+          </div>
+          <input id="findPhoto" type="search" placeholder="Search captions" aria-label="Search captions" hidden>
+          <div id="feed">
+            <div id="stories">
+              <div>Stories <button id="watchAll">▶ Watch all</button></div>
+              <div id="storyRow"></div>
+            </div>
+            <figure data-title="Skydive">
+              <img src="feed/1.png" width="487" height="676" alt="Blue and white helmet in free fall">
+              <figcaption><b>ellyandsam</b> <span>first time skydiving, kinda nervous</span></figcaption>
+            </figure>
+            <figure data-title="Old age">
+              <img src="feed/2.png" width="488" height="1016" alt="A video call with a tiny glasses filter">
+              <figcaption><b>ellyandsam</b> <span>when i get old, huss huss huss</span></figcaption>
+            </figure>
+            <figure data-title="Dinner">
+              <img src="feed/3.png" width="1280" height="960" alt="Sam and Elly sharing a meal">
+              <figcaption><b>ellyandsam</b> <span>eating together (missed this so much)</span></figcaption>
+            </figure>
+            <figure data-title="Church">
+              <img src="feed/4.png" width="959" height="1280" alt="Two puckered smiles in front of a church">
+              <figcaption><b>ellyandsam</b> <span>kissing each other or kissing the church? 🤔🤔🤔</span></figcaption>
+            </figure>
+            <figure data-title="Mi baby">
+              <img src="feed/5.png" width="960" height="1280" alt="Elly smiling with her cheeks squished">
+              <figcaption><b>ellyandsam</b> <span>Mi baby being my baby</span></figcaption>
+            </figure>
+            <figure data-title="Mwa">
+              <img src="feed/6.png" width="1179" height="1179" alt="A hand blocking a kiss">
+              <figcaption><b>ellyandsam</b> <span>pag sa chat puro mwa, pag sa personal ayaw kiss, tulak sam</span></figcaption>
+            </figure>
+            <figure data-title="Ganda">
+              <img src="feed/7.png" width="1280" height="960" alt="Elly smiling at the camera">
+              <figcaption><b>ellyandsam</b> <span>napakagandang babae</span></figcaption>
+            </figure>
+            <figure data-title="First meet">
+              <img src="feed/8.jpg" width="1536" height="2048" alt="Sam and Elly taking a mirror selfie with the flash on">
+              <figcaption><b>ellyandsam</b> <span>first picture together (1 year ago, first meet too)</span></figcaption>
+            </figure>
+            <p id="emptyFeed" role="status" hidden></p>
+          </div>
+          <nav id="feedNav" aria-label="Photo views">
+            <button aria-label="Home feed" data-view="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 2 21 10V21H15V14H9V21H3Z"/></svg></button>
+            <button aria-label="Search photos" data-view="search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 10.5A7 7 0 1 1 3.5 10.5 7 7 0 1 1 17.5 10.5ZM15.5 15.5 21 21"/></svg></button>
+            <button aria-label="Liked photos" data-view="liked"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3.5 12.5C-2 6.7 5.7 -1 12 5.7 18.3 -1 26 6.7 20.5 12.5Z"/></svg></button>
+            <button aria-label="Saved photos" data-view="saved"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3H19V21L12 16 5 21Z"/></svg></button>
+          </nav>
+          <template id="postTools">
+            <div class="byline"><img alt="">ellyandsam</div>
+            <div class="reactions">
+              <button class="liked" aria-label="Like photo" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3.5 12.5C-2 6.7 5.7 -1 12 5.7 18.3 -1 26 6.7 20.5 12.5Z"/></svg></button>
+              <button class="reply" aria-label="Comment on photo" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 16A9.5 9.5 0 1 0 16 20.5L22 22Z"/></svg></button>
+              <button class="expand" aria-label="View full photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg></button>
+              <button class="saved" aria-label="Save photo" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3H19V21L12 16 5 21Z"/></svg></button>
+            </div>
+            <form hidden><input aria-label="Comment" placeholder="Add a comment…" maxlength="300" required><button>Post</button></form>
+          </template>
+          <dialog id="storyView" aria-label="Story">
+            <div><span id="storyNumber"></span><button aria-label="Close story" id="closeStory">×</button></div>
+            <img id="storyPhoto" alt="">
+            <div><button id="prevStory" aria-label="Previous photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12 15 19"/></svg></button><span id="storyCaption"></span><button id="nextStory" aria-label="Next photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 16 12 9 19"/></svg></button></div>
+          </dialog>
+        </section>
+      </section>
+      <div id="boot" aria-hidden="true"></div>
+    </div>
+    <button id="leave" aria-label="Back to room">← Room</button>
+    <button id="home" aria-label="Tablet home"></button>
+  </div>
+</section>
+<dialog id="stickerViewer" aria-labelledby="stickerName">
+  <form method="dialog"><span id="stickerName"></span><button aria-label="Close sticker">×</button></form>
+  <img id="bigSticker" alt="">
+  <div>
+    <button id="previousSticker" aria-label="Previous sticker">←</button>
+    <span id="stickerCount" aria-live="polite"></span>
+    <button id="nextSticker" aria-label="Next sticker">→</button>
+  </div>
+</dialog>
+</body>
+</html>
